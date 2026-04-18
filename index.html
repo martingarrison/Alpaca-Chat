@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ollama Chat + File Import</title>
+  <style>
+  :root {
+  --bg: #f8f9fa; 
+  --card: #ffffff; 
+  --primary: #2563eb; 
+  --primary-hover: #1d4ed8;
+  --user-bg: #dbeafe; 
+  --user-text: #1e3a8a; 
+  --ai-bg: #f3f4f6; 
+  --ai-text: #1f2937;
+  --border: #e5e7eb; 
+  --radius: 0.75rem;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--ai-text); height: 100vh; display: flex; flex-direction: column; }
+
+header, #input-area { 
+  background: var(--card); 
+  border-bottom: 1px solid var(--border); 
+  padding: 0.75rem 1rem; 
+  display: flex; 
+  gap: 0.75rem; 
+  align-items: center; 
+}
+
+button, select, input[type="file"] { 
+  padding: 0.5rem 0.75rem; 
+  border: 1px solid var(--border); 
+  border-radius: var(--radius); 
+  background: var(--card); 
+  cursor: pointer; 
+  font-size: 0.9rem; 
+}
+
+button { 
+  background: var(--primary); 
+  color: white; 
+  border: none; 
+  transition: 0.2s; 
+}
+
+button:hover:not(:disabled) { 
+  background: var(--primary-hover); 
+}
+
+button:disabled { 
+  opacity: 0.6; 
+  cursor: not-allowed; 
+}
+
+#clear-btn { 
+  background: #ef4444; 
+}
+
+#clear-btn:hover { 
+  background: #dc2626; 
+}
+
+#chat-container, #agents-container {
+  flex: 1;
+  overflow-y: auto;
+  padding: 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.message { 
+  max-width: 85%; 
+  padding: 0.75rem 1rem; 
+  border-radius: var(--radius); 
+  line-height: 1.6; 
+  white-space: pre-wrap; 
+  word-wrap: break-word; 
+  animation: fadeIn 0.2s ease; 
+}
+
+.user { align-self: flex-end; background: var(--user-bg); color: var(--user-text); border-bottom-right-radius: 0.25rem; }
+.assistant { align-self: flex-start; background: var(--ai-bg); color: var(--ai-text); border-bottom-left-radius: 0.25rem; }
+
+#input-row { display: flex; gap: 0.5rem; align-items: flex-end; }
+.textarea:focus { outline: 2px solid var(--primary); border-color: transparent; }
+
+.attachment-pill { 
+  display: flex; 
+  align-items: center; 
+  gap: 0.4rem; 
+  background: #dbeafe; 
+  color: #1e3a8a; 
+  border: 1px solid #bfdbfe; 
+  border-radius: 2rem; 
+  padding: 0.3rem 0.75rem; 
+  font-size: 0.82rem; 
+  font-weight: 500; 
+  max-width: 300px; 
+}
+
+.attachment-dismiss { background: none; border: none; color: #1e3a8a; cursor: pointer; font-size: 1rem; line-height: 1; padding: 0 0.1rem; opacity: 0.6; transition: opacity 0.15s; }
+
+.attachment-dismiss:hover:not(:disabled) { 
+  opacity: 1;  background: none; }
+    
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+    .thinking { font-style: italic; color: #6b7280; padding: 0.5rem; }
+
+    /* Placeholder styles for agents tab */
+    #agents-container { display: none; padding: 1rem; }
+  </style>
+</head>
+<body>
+  <header>
+    <h2>🦙 Local LLM Launcher</h2>
+    <select id="model-select"><option value="">Loading models...</option></select>
+    <input type="file" id="file-input" accept=".txt,.md,.js,.html,.css,.json,.py,.csv">
+    <button id="clear-btn" onclick="app.clearChat()">Clear Chat</button>
+  </header>
+
+  <div id="chat-container"></div>
+
+  <div id="agents-container">
+    <!-- Agent identities UI will be rendered here -->
+  </div>
+
+  <div id="input-area">
+    <div id="attachment-bar">
+      <div class="attachment-pill">
+        <span>📄</span><span id="attachment-name"></span>
+        <button class="attachment-dismiss" id="attachment-dismiss" title="Remove attachment">✕</button>
+      </div>
+    </div>
+    <div id="input-row">
+      <textarea id="user-input" placeholder="Type a message... (Shift+Enter for new line)"></textarea>
+      <button id="send-btn">Send</button>
+    </div>
+  </div>
+
+  <!-- Load modules as ES6 imports -->
+  <script type="module">
+    // Entry point - imports orchestrator which imports all other modules
+    import './app.js';
+  </script>
+</body>
+</html>
